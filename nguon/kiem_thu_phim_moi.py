@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""Kiểm thử bản app có phim mới cập nhật (danh sách 6).
+"""Kiểm thử bản app có phim mới cập nhật (danh sách 6), phim được yêu thích (danh sách 7) và bộ sưu tập theo chủ đề.
+phim_yeu_thich.json và bo_suu_tap.json được đọc tự động ở cùng thư mục với phim_moi.json (nếu có).
 Cách chạy: python3 kiem_thu_phim_moi.py <file-app.html> <phim_moi.json> <thư-mục-ảnh>
 Chạy cùng kiem_thu.py (kiểm thử đầy đủ trên bản gốc 130 phim, đóng gói với --khong-phim-moi)."""
 import sys, json, pathlib
@@ -9,6 +10,10 @@ APP = pathlib.Path(sys.argv[1]).resolve().as_uri()
 MOI = json.load(open(sys.argv[2], encoding="utf-8"))
 ANH = pathlib.Path(sys.argv[3]).resolve(); ANH.mkdir(parents=True, exist_ok=True)
 N = len(MOI)
+_thu_muc = pathlib.Path(sys.argv[2]).resolve().parent
+YT = json.load(open(_thu_muc / "phim_yeu_thich.json", encoding="utf-8")) if (_thu_muc / "phim_yeu_thich.json").exists() else []
+BST = json.load(open(_thu_muc / "bo_suu_tap.json", encoding="utf-8")) if (_thu_muc / "bo_suu_tap.json").exists() else []
+N7 = len(YT)
 ket_qua, loi_js = [], []
 
 def kt(ten, dk, chi_tiet=""):
@@ -24,12 +29,24 @@ with sync_playwright() as pw:
         p.goto(APP, wait_until="domcontentloaded"); p.wait_for_timeout(900)
         if ten_may == "may-tinh":
             if N:
-                kt("Trang chủ có hàng 'Phim mới cập nhật' đứng đầu các danh sách", p.locator("#h-d6").count() == 1 and p.evaluate("document.querySelector('#rows .row h2').id") in ("h-d6", "h-fav", "h-xem"))
+                hang = p.evaluate("[...document.querySelectorAll('#rows .row h2')].map(h=>h.id)")
+                thu_tu = [h for h in hang if h.startswith("h-b-") or h in ("h-d6", "h-d7", "h-d1")]
+                kt("Trang chủ: bộ sưu tập, rồi Phim mới cập nhật, Phim được yêu thích, rồi 4 danh sách gốc", thu_tu == [f"h-b-{b['id']}" for b in BST] + ["h-d6"] + (["h-d7"] if N7 else []) + ["h-d1"], str(thu_tu))
                 kt(f"Hàng phim mới ghi đúng {N} phim", f"{N} phim" in p.inner_text("#h-d6"))
                 kt("Phim mới có nhãn 'Mới'", p.locator('#rows .pc[data-id^="m-"] .bd .nw').count() >= 1)
             p.click('#nav [data-nav="all"]'); p.wait_for_timeout(250)
             tong = int(p.inner_text("#rcount").split()[0])
-            kt(f"Kho phim có đủ {130 + N} phim", tong == 130 + N, str(tong))
+            kt(f"Kho phim có đủ {130 + N + N7} phim", tong == 130 + N + N7, str(tong))
+            if N7:
+                p.select_option("#f-ds", "7"); p.wait_for_timeout(200)
+                kt(f"Lọc danh sách 'Phim được yêu thích' ra {N7} phim, đúng thứ tự", int(p.inner_text("#rcount").split()[0]) == N7 and p.evaluate("document.querySelector('#grid .pc').dataset.id") == YT[0]["id"])
+                p.select_option("#f-ds", ""); p.wait_for_timeout(150)
+            for bs in BST:
+                if bs.get("nav"):
+                    p.click(f'#nav [data-nav="b-{bs["id"]}"]'); p.wait_for_timeout(250)
+                    ids = p.evaluate("[...document.querySelectorAll('#grid .pc')].map(e=>e.dataset.id)")
+                    kt(f"Menu '{bs['nav']}' lọc đúng {len(bs['ids'])} phim của bộ sưu tập", int(p.inner_text("#rcount").split()[0]) == len(bs["ids"]) and set(ids) <= set(bs["ids"]) and bs["ten"] in p.inner_text("#crumb") and p.get_attribute(f'#nav [data-nav="b-{bs["id"]}"]', "aria-current") == "true", str(ids[:3]))
+                    p.click('#nav [data-nav="all"]'); p.wait_for_timeout(200)
             if N:
                 p.select_option("#f-ds", "6"); p.wait_for_timeout(200)
                 kt(f"Lọc danh sách 'Phim mới cập nhật' ra {N} phim", int(p.inner_text("#rcount").split()[0]) == N)

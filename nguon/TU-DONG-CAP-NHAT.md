@@ -19,6 +19,8 @@ Thư mục này chứa toàn bộ mã nguồn của https://locphim.github.io. F
   - Không sửa `mau.html`, `dong_goi.py`, `kiem_thu*.py`, `du_lieu.py`, `tom_tat.py`, `canh.py`.
   - Không sửa `san_pham.py`, vì đó là quảng cáo của anh Hải.
 - Mục `phim_moi.json` giữ tối đa 40 phim. Khi vượt, xoá phim có ngày `them` cũ nhất.
+- `phim_yeu_thich.json` (danh sách 7 "Phim được nhiều người yêu thích") và `bo_suu_tap.json` (bộ sưu tập theo chủ đề, ví dụ "Tài phiệt, trùng sinh & báo thù") do Claude soạn theo yêu cầu của anh Hải. Lần chạy hằng tuần **không sửa** hai file này.
+  - Phim đã có trong hai file này thì không thêm lại vào `phim_moi.json`. `dong_goi.py` cũng báo trùng.
 
 ## Các bước
 

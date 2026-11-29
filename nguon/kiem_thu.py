@@ -315,7 +315,7 @@ with sync_playwright() as pw:
     kt("Chi tiết phim hiện tối đa 3 gợi ý, có cả cửa hàng", len(ids) == 3 and "mthh" in ids, str(ids))
     rel = t.eval_on_selector_all("#dlg-film a.adc", "els=>els.map(e=>e.rel+'|'+e.target)")
     kt("Link sàn gắn nhãn sponsored và mở ở thẻ mới", rel and all(x.startswith("sponsored") and x.endswith("|_blank") for x in rel), str(rel))
-    kt("Có lời báo hoa hồng, giá không đổi, chỉ mở khi tự bấm", all(k in t.inner_text("#dlg-film .ad") for k in ("hoa hồng", "giá bạn trả không đổi", "tự bấm")))
+    kt("Có lời báo hoa hồng, quyền lợi khách không đổi, chỉ mở khi tự bấm", all(k in t.inner_text("#dlg-film .ad") for k in ("hoa hồng", "quyền lợi của bạn không đổi", "tự bấm")))
     kt("Sản phẩm theo thể loại chỉ hiện ở phim đúng thể loại", "t-kh" not in ids and "t-kh" in t.evaluate("adPick({id:'a',g:'kh'},9).map(p=>p.id)") and "t-kh" not in t.evaluate("adPick({id:'a',g:'xhd'},9).map(p=>p.id)"))
     kt("Mở phim không tự bật cửa sổ hay chuyển trang sàn", t.evaluate("window.__mo") == 0 and len(ctx.pages) == 2 and t.url.startswith("file:") and not [u for u in mang if "shopee" in u or "lazada" in u or "tiktok" in u])
     t.screenshot(path=str(ANH / "11-goi-y-mua-sam.png"))

@@ -3,6 +3,10 @@
 loai: "shop" = cửa hàng của anh Hải, "aff" = link tiếp thị liên kết (Shopee/Lazada/TikTok Shop).
 nhom: mã thể loại phim để hiện đúng chỗ (hd, xk, xhd, ck, sah, kh, st, ht, sm) hoặc "all".
 Không ghi giá vì giá trên sàn thay đổi liên tục; khách bấm vào xem giá thật.
+"nut" (không bắt buộc): chữ trên nút, mặc định "Xem trên <sàn>". Dùng cho chiến dịch trả tiền theo lượt mở tài khoản (CPA),
+ví dụ {"id": "cpa-vpbank-neo", "loai": "aff", "ten": "Mở tài khoản VPBank NEO", "mo_ta": "...", "san": "VPBank NEO",
+"nut": "Mở tài khoản", "link": "<link từ Ecomobi/AccessTrade>", "nhom": ["all"]}.
+Không đưa app vay tiền vào gợi ý.
 Link Shopee lấy ngày 29/11/2026 trong trang Tiếp thị liên kết của anh Hải (Hoa hồng Sản phẩm, lọc Shopee Mall).
 """
 

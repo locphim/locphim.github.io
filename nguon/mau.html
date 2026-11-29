@@ -97,6 +97,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .bd .w2{background:var(--pop);color:var(--pop-ink)}
 .bd .l{background:#fff;color:#0b3d18}
 .bd .nw{background:#e0452b}
+.sh h2 .mo2{display:block;font:500 13.5px/1.4 "Be Vietnam Pro",sans-serif;color:var(--mut);margin-top:4px}
 .tt{position:absolute;left:0;right:0;bottom:0;padding:40px 8px 9px;background:linear-gradient(transparent,rgb(0 0 0 / .88) 52%);z-index:1}
 .tt span{font:700 16px/1.25 "Noto Serif",serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pc-fav{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
@@ -325,11 +326,11 @@ a.site .tag{display:inline-block;margin-left:auto;background:var(--pop);color:va
 
 <footer>
   <div class="w ft">
-    <section><h2>Lọc Phim</h2><p>Kho 130 phim từ 4 danh sách của anh Hải, chia 9 thể loại, cộng thêm phim mới được cập nhật tự động mỗi tuần từ nguồn hợp pháp. App không chứa phim: nút tìm link chỉ mở trang tìm kiếm của các trang xem phim. Ảnh thu nhỏ là tranh vẽ bối cảnh, không phải poster. Quảng cáo duy nhất là ô "Gợi ý mua sắm" có ghi nhãn, chỉ mở khi bạn tự bấm, không bật cửa sổ hay tự chuyển trang.</p></section>
+    <section><h2>Lọc Phim</h2><p>Kho 130 phim từ 4 danh sách của anh Hải, chia 9 thể loại, cộng thêm phim được nhiều người yêu thích và phim mới cập nhật tự động mỗi tuần từ nguồn hợp pháp. App không chứa phim: nút tìm link chỉ mở trang tìm kiếm của các trang xem phim. Ảnh thu nhỏ là tranh vẽ bối cảnh, không phải poster. Quảng cáo duy nhất là ô "Gợi ý mua sắm" có ghi nhãn, chỉ mở khi bạn tự bấm, không bật cửa sổ hay tự chuyển trang.</p></section>
     <section><h2>Hướng dẫn</h2><ul><li>Gõ tên phim không cần dấu, phím / để tìm nhanh.</li><li>Bấm poster để xem chi tiết và tìm link.</li><li>Ngôi sao trên poster để đánh dấu yêu thích.</li><li>Đăng nhập (góc trên) để lưu phim đã xem và lịch sử tìm kiếm theo từng người.</li></ul></section>
     <section><h2>Dữ liệu</h2><p>Năm của danh sách xã hội đen do Claude bổ sung. Dòng chữ cam trong chi tiết phim là chỗ file gốc ghi sai năm, bị trùng hoặc xếp nhầm nhóm.</p><p>Hồ sơ, đánh dấu và link nằm trong trình duyệt này; chuyển máy qua "Nguồn tìm &amp; sao lưu". Ảnh thu nhỏ là hình vẽ minh hoạ theo thể loại, không phải poster gốc.</p></section>
   </div>
-  <div class="w ft-b">Lọc Phim Hoàng Hải v1.4.0</div>
+  <div class="w ft-b">Lọc Phim Hoàng Hải v1.5.0</div>
 </footer>
 
 <dialog class="dr" id="dlg-film" aria-label="Chi tiết phim"></dialog>
@@ -341,11 +342,12 @@ a.site .tag{display:inline-block;margin-left:auto;background:var(--pop);color:va
 {
 const DATA=/*__DATA__*/[];
 const SP=/*__SP__*/[];
+const BST=/*__BST__*/[];
 const LIENHE='0934.393.404';
 const GROUPS=[['hd','Hành động'],['xk','Xuyên không Hàn Quốc'],['xhd','Xã hội đen & tội phạm Hàn'],['ck','Chính kịch, tâm lý, nghệ thuật'],['sah','Siêu anh hùng'],['kh','Khoa học viễn tưởng'],['st','Sử thi, lịch sử, phiêu lưu'],['ht','Hoạt hình & gia đình'],['sm','Samurai, võ hiệp, cao bồi']];
 const GN=Object.fromEntries(GROUPS);
-const LISTS={1:'Top hành động',2:'Nên xem 2023',3:'Xuyên không Hàn',4:'Xã hội đen Hàn',5:'Phim anh thêm',6:'Phim mới cập nhật'};
-const LISTFULL={1:'Top 55 phim hành động',2:'35 phim nên xem (2023)',3:'20 phim xuyên không Hàn Quốc',4:'20 phim xã hội đen Hàn Quốc',5:'Phim anh tự thêm',6:'Phim mới cập nhật'};
+const LISTS={1:'Top hành động',2:'Nên xem 2023',3:'Xuyên không Hàn',4:'Xã hội đen Hàn',5:'Phim anh thêm',6:'Phim mới cập nhật',7:'Phim được yêu thích'};
+const LISTFULL={1:'Top 55 phim hành động',2:'35 phim nên xem (2023)',3:'20 phim xuyên không Hàn Quốc',4:'20 phim xã hội đen Hàn Quốc',5:'Phim anh tự thêm',6:'Phim mới cập nhật',7:'Phim được nhiều người yêu thích'};
 const FORMATS=['Phim lẻ','Loạt phim','Phim bộ'];
 const STATUS=[['all','Đánh dấu'],['chua','Chưa xem'],['xem','Đã xem'],['fav','Yêu thích'],['link','Có link đã lưu'],['tm','Có link thuyết minh']];
 const YEARS=[['','Năm'],['2020','Từ 2020'],['2010','2010 đến 2019'],['2000','2000 đến 2009'],['1990','1990 đến 1999'],['0','Trước 1990']];
@@ -477,7 +479,7 @@ const orig=m=>m.vi&&m.vi!==m.en?m.en:'';
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const today=()=>new Date().toISOString().slice(0,10);
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const defF=()=>({q:'',ds:'',g:'all',sub:'',nuoc:'',nam:'',ht:'',tt:'all',sort:'rank',page:1});
+const defF=()=>({q:'',ds:'',g:'all',sub:'',nuoc:'',nam:'',ht:'',tt:'all',sort:'rank',page:1,bst:''});
 const one=v=>Array.isArray(v)?String(v[0]??''):String(v??'');
 
 function okUrl(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}}
@@ -491,10 +493,11 @@ function normProfile(p){p=isObj(p)?p:{};return {name:String(p.name||'Khách').tr
 function norm(s){
   s=isObj(s)?s:{};const o=isObj(s.f)?s.f:{};const f=defF();
   f.q=String(o.q??'');f.ds=one(o.ds);f.ht=one(o.ht);
-  for(const k of ['g','sub','nuoc','nam','tt','sort'])if(o[k]!=null)f[k]=String(o[k]);
+  for(const k of ['g','sub','nuoc','nam','tt','sort','bst'])if(o[k]!=null)f[k]=String(o[k]);
+  if(f.bst&&!BST.some(b=>b.id===f.bst))f.bst='';
   f.page=Math.max(1,parseInt(o.page,10)||1);
   if(f.g!=='all'&&!GN[f.g])f.g='all';
-  if(!['','1','2','3','4','5','6'].includes(f.ds))f.ds='';
+  if(!['','1','2','3','4','5','6','7'].includes(f.ds))f.ds='';
   if(f.ht&&!FORMATS.includes(f.ht))f.ht='';
   if(!YEARS.some(x=>x[0]===f.nam))f.nam='';
   if(!STATUS.some(x=>x[0]===f.tt))f.tt='all';
@@ -519,6 +522,7 @@ function rebuild(){ALL=DATA.concat(store.custom);for(const m of ALL)m.h=fold([m.
 const byId=id=>ALL.find(m=>m.id===id);
 function pass(m,f){
   if(f.ds&&String(m.ds)!==f.ds)return false;
+  if(f.bst){const b=BST.find(x=>x.id===f.bst);if(!b||!b.ids.includes(m.id))return false}
   if(f.g!=='all'&&m.g!==f.g)return false;
   if(f.sub&&m.sub!==f.sub)return false;
   if(f.nuoc&&m.nuoc!==f.nuoc)return false;
@@ -550,8 +554,9 @@ function card(m){
 }
 
 let view=location.hash==='#kho-phim'?'all':'home';
-const NAV=[['home','Trang chủ'],['all','Kho phim'],['le','Phim lẻ'],['bo','Phim bộ'],['loat','Loạt phim'],['han','Phim Hàn'],['fav','Yêu thích']];
+const NAV=[['home','Trang chủ'],['all','Kho phim']].concat(BST.filter(b=>b.nav).map(b=>['b-'+b.id,b.nav]),[['le','Phim lẻ'],['bo','Phim bộ'],['loat','Loạt phim'],['han','Phim Hàn'],['fav','Yêu thích']]);
 const PRESET={all:{},le:{ht:'Phim lẻ'},bo:{ht:'Phim bộ'},loat:{ht:'Loạt phim'},han:{nuoc:'Hàn Quốc'},fav:{tt:'fav'}};
+for(const b of BST)if(b.nav)PRESET['b-'+b.id]={bst:b.id};
 function navOf(){
   if(view==='home')return 'home';
   const f=store.f,d=defF(),diff=Object.keys(d).filter(k=>k!=='sort'&&k!=='page'&&String(f[k])!==String(d[k]));
@@ -585,9 +590,10 @@ function renderHome(){
   if(favs.length)rows.push({k:'fav',t:'Phim anh yêu thích',items:favs,n:favs.length,more:{tt:'fav'}});
   const sn=P().seen,seenL=ALL.filter(m=>sn[m.id]).sort((a,b)=>sn[b.id]-sn[a.id]);
   if(seenL.length)rows.push({k:'xem',t:'Phim đã xem gần đây',items:seenL,n:seenL.length,more:{tt:'xem'}});
-  for(const d of [6,1,2,3,4,5]){const items=ALL.filter(m=>m.ds===d).sort(SORTS.rank);if(items.length)rows.push({k:'d'+d,t:LISTFULL[d],items,n:items.length,more:{ds:String(d)}})}
+  for(const b of BST){const items=b.ids.map(byId).filter(Boolean);if(items.length)rows.push({k:'b-'+b.id,t:b.ten,items,n:items.length,more:{bst:b.id},mo:b.mo_ta})}
+  for(const d of [6,7,1,2,3,4,5]){const items=ALL.filter(m=>m.ds===d).sort(SORTS.rank);if(items.length)rows.push({k:'d'+d,t:LISTFULL[d],items,n:items.length,more:{ds:String(d)}})}
   const sc={};$$('.strip[data-row]').forEach(s=>sc[s.dataset.row]=s.scrollLeft);
-  $('#rows').innerHTML=rows.map(r=>`<section class="row" aria-labelledby="h-${r.k}"><div class="sh"><h2 id="h-${r.k}">${esc(r.t)}<span>${r.n} phim</span></h2><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="-1" aria-label="Cuộn lùi">${I.left}</button><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="1" aria-label="Cuộn tới">${I.right}</button><button class="more" type="button" data-act="more" data-more="${esc(JSON.stringify(r.more))}" data-k="m-${r.k}">${I.play}Xem tất cả</button></div><div class="strip" data-row="${r.k}">${r.items.slice(0,14).map(card).join('')}</div></section>`).join('');
+  $('#rows').innerHTML=rows.map(r=>`<section class="row" aria-labelledby="h-${r.k}"><div class="sh"><h2 id="h-${r.k}">${esc(r.t)}<span>${r.n} phim</span>${r.mo?`<small class="mo2">${esc(r.mo)}</small>`:''}</h2><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="-1" aria-label="Cuộn lùi">${I.left}</button><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="1" aria-label="Cuộn tới">${I.right}</button><button class="more" type="button" data-act="more" data-more="${esc(JSON.stringify(r.more))}" data-k="m-${r.k}">${I.play}Xem tất cả</button></div><div class="strip" data-row="${r.k}">${r.items.slice(0,14).map(card).join('')}</div></section>`).join('');
   $$('.strip[data-row]').forEach(s=>{if(sc[s.dataset.row])s.scrollLeft=sc[s.dataset.row]});
   $('#rank').innerHTML=ALL.filter(m=>m.ds===1).sort(SORTS.rank).slice(0,10).map((m,i)=>`<li><button type="button" data-act="open" data-id="${esc(m.id)}" data-k="r-${esc(m.id)}"><span class="n">${String(i+1).padStart(2,'0')}</span><span><b>${esc(title(m))}</b><small>${esc(m.y)}, ${esc(m.sub)}</small></span></button></li>`).join('');
   $('#side-g').innerHTML=GROUPS.map(([g,n])=>`<li><button type="button" data-nav="g" data-g="${g}" data-k="sg-${g}"><span>${esc(n)}</span><span>${ALL.filter(m=>m.g===g).length}</span></button></li>`).join('');
@@ -599,7 +605,7 @@ function renderHome(){
 function options(sel,list,val){$(sel).innerHTML=list.map(([v,l])=>`<option value="${esc(v)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`).join('');$(sel).classList.toggle('on',!!val&&val!=='all'&&!(sel==='#f-sort'))}
 function renderAll(){
   const f=store.f;
-  options('#f-ds',[['','Danh sách']].concat((DATA.some(m=>m.ds===6)?[6]:[]).concat([1,2,3,4]).concat(store.custom.length?[5]:[]).map(d=>[String(d),LISTS[d]])),f.ds);
+  options('#f-ds',[['','Danh sách']].concat([6,7].filter(d=>DATA.some(m=>m.ds===d)).concat([1,2,3,4]).concat(store.custom.length?[5]:[]).map(d=>[String(d),LISTS[d]])),f.ds);
   options('#f-g',[['all','Thể loại']].concat(GROUPS),f.g);
   const subs=[...new Set(ALL.filter(m=>f.g==='all'||m.g===f.g).map(m=>m.sub))];
   options('#f-sub',[['','Nhóm con']].concat(subs.map(s=>[s,s])),f.sub);
@@ -615,7 +621,7 @@ function renderAll(){
   $('#grid').innerHTML=res.length?res.slice((f.page-1)*PER,f.page*PER).map(card).join(''):`<div class="empty"><p>Không có phim nào khớp với bộ lọc đang chọn.</p><button class="ib g" type="button" data-act="clear">Xoá lọc</button></div>`;
   const p=f.page,nums=[];for(let i=1;i<=pages;i++){if(pages<=7||i===1||i===pages||Math.abs(i-p)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}
   $('#pages').innerHTML=pages>1?`<button type="button" data-pg="${p-1}" data-k="pg-prev" aria-label="Trang trước"${p===1?' disabled':''}>${I.left}</button>`+nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button type="button" data-pg="${n}" data-k="pg-${n}" aria-current="${n===p}">${n}</button>`).join('')+`<button type="button" data-pg="${p+1}" data-k="pg-next" aria-label="Trang sau"${p===pages?' disabled':''}>${I.right}</button>`:'';
-  const parts=[];if(f.q)parts.push(`Tìm "${f.q}"`);if(f.ds)parts.push(LISTFULL[f.ds]);if(f.g!=='all')parts.push(GN[f.g]);if(f.sub)parts.push(f.sub);if(f.nuoc)parts.push(f.nuoc);if(f.nam)parts.push(YEARS.find(x=>x[0]===f.nam)[1]);if(f.ht)parts.push(f.ht);if(f.tt!=='all')parts.push(STATUS.find(x=>x[0]===f.tt)[1]);
+  const parts=[];if(f.bst){const b=BST.find(x=>x.id===f.bst);if(b)parts.push(b.ten)}if(f.q)parts.push(`Tìm "${f.q}"`);if(f.ds)parts.push(LISTFULL[f.ds]);if(f.g!=='all')parts.push(GN[f.g]);if(f.sub)parts.push(f.sub);if(f.nuoc)parts.push(f.nuoc);if(f.nam)parts.push(YEARS.find(x=>x[0]===f.nam)[1]);if(f.ht)parts.push(f.ht);if(f.tt!=='all')parts.push(STATUS.find(x=>x[0]===f.tt)[1]);
   $('#crumb').innerHTML=`<button type="button" data-nav="home">Lọc Phim</button><span>/</span><button type="button" data-nav="all">Kho phim</button>${parts.length?'<span>/</span><span>'+esc(parts.join(', '))+'</span>':''}`;
 }
 
@@ -651,14 +657,14 @@ function adPick(m,n){
 }
 function adCard(p){
   if(p.loai==='shop')return `<div class="adc shop"><span class="san">${I.bag}${esc(p.san)}</span><b>${esc(p.ten)}</b><span class="ds">${esc(p.mo_ta)}</span><span class="row2"><a class="b sm pri" href="tel:${esc(p.dien_thoai.replace(/\D/g,''))}" data-ad="${esc(p.id)}">Gọi ${esc(p.dien_thoai)}</a>${p.link?`<a class="b sm" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" data-ad="${esc(p.id)}">Xem cửa hàng</a>`:''}</span></div>`;
-  return `<a class="adc" href="${esc(p.link)}" target="_blank" rel="sponsored noopener noreferrer" data-ad="${esc(p.id)}"><span class="san">${I.bag}${esc(p.san)}</span><b>${esc(p.ten)}</b>${p.mo_ta?`<span class="ds">${esc(p.mo_ta)}</span>`:''}${p.gia?`<span class="gia">${esc(p.gia)}</span>`:''}<span class="go">Xem trên ${esc(p.san)} ↗</span></a>`;
+  return `<a class="adc" href="${esc(p.link)}" target="_blank" rel="sponsored noopener noreferrer" data-ad="${esc(p.id)}"><span class="san">${I.bag}${esc(p.san)}</span><b>${esc(p.ten)}</b>${p.mo_ta?`<span class="ds">${esc(p.mo_ta)}</span>`:''}${p.gia?`<span class="gia">${esc(p.gia)}</span>`:''}<span class="go">${esc(p.nut||'Xem trên '+p.san)} ↗</span></a>`;
 }
 const drawSideAd=()=>{$('#side-ad').innerHTML=adBlock({id:'trang-chu',g:''},2,true)};
 function adBlock(m,n=3,box=false){
   if(store.adoff)return '';
   const a=adPick(m,n);if(!a.length)return '';
   const aff=a.some(p=>p.loai==='aff');
-  const note=`<p class="hint">${aff?'Có link tiếp thị liên kết: Lọc Phim có thể nhận hoa hồng khi bạn mua qua link, giá bạn trả không đổi. Trang sàn chỉ mở khi bạn tự bấm. ':''}Thấy quảng cáo sai hoặc không phù hợp, báo Lọc Phim qua số <a href="tel:${LIENHE.replace(/\D/g,'')}">${LIENHE}</a>.</p>`;
+  const note=`<p class="hint">${aff?'Có link tiếp thị liên kết: Lọc Phim có thể nhận hoa hồng khi bạn mua hàng hoặc mở tài khoản qua link, quyền lợi của bạn không đổi. Trang đối tác chỉ mở khi bạn tự bấm. ':''}Thấy quảng cáo sai hoặc không phù hợp, báo Lọc Phim qua số <a href="tel:${LIENHE.replace(/\D/g,'')}">${LIENHE}</a>.</p>`;
   const off='<button class="b sm adx" type="button" data-act="adoff">Tắt gợi ý</button>';
   return box?`<section class="box ad" aria-label="Quảng cáo"><h2 class="bx-h">Gợi ý mua sắm <span class="adtag">Quảng cáo</span>${off}</h2><div class="ads">${a.map(adCard).join('')}</div>${note}</section>`
     :`<section class="ad" aria-label="Quảng cáo"><h3>Gợi ý mua sắm <span class="adtag">Quảng cáo</span>${off}</h3><div class="ads">${a.map(adCard).join('')}</div>${note}</section>`;

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Ghép dữ liệu phim vào mẫu HTML -> một file app chạy độc lập.
 Cách chạy: python3 dong_goi.py <file-danh-sach.txt> <mau.html> <file-ra.html> [--khong-phim-moi | --phim-moi <file.json>]
-Phim mới cập nhật tự động nằm trong phim_moi.json (cùng thư mục); --khong-phim-moi bỏ qua file này (bản để kiểm thử gốc).
+Phim mới cập nhật tự động: phim_moi.json (danh sách 6). Phim được yêu thích: phim_yeu_thich.json (danh sách 7).
+Bộ sưu tập theo chủ đề: bo_suu_tap.json. --khong-phim-moi bỏ qua cả ba file (bản để kiểm thử gốc).
 """
 import json, re, sys, collections, os, unicodedata, datetime
 sys.path.insert(0, __import__("os").path.dirname(__file__))
@@ -79,17 +80,16 @@ def gon(t):
 TEN_HT = {"L": "Phim lẻ", "S": "Loạt phim", "B": "Phim bộ"}
 NHOM_CON = {(p[5], p[6]) for p in PHIM}
 da_co = {gon(p[3]) for p in PHIM if p[3]} | {gon(p[2]) for p in PHIM if p[2]}
-phim_moi = []
-tep_moi = os.path.join(THU_MUC, "phim_moi.json")
-if "--phim-moi" in sys.argv:
-    tep_moi = sys.argv[sys.argv.index("--phim-moi") + 1]
-if not BO_PHIM_MOI and os.path.exists(tep_moi):
-    phim_moi = json.load(open(tep_moi, encoding="utf-8"))
-    assert isinstance(phim_moi, list)
+def nap(tep, ds, tien_to, xep_theo_ngay):
+    """Đọc một file phim thêm (JSON), kiểm tra kỹ từng mục rồi gắn vào ds_phim với danh sách ds."""
+    if not os.path.exists(tep):
+        return []
+    ds_moi = json.load(open(tep, encoding="utf-8"))
+    assert isinstance(ds_moi, list)
     ids = set()
-    for x in phim_moi:
-        loi = f"phim mới {x.get('id')}"
-        assert re.fullmatch(r"m-[a-z0-9-]{3,60}", x["id"]) and x["id"] not in ids, loi + ": id sai hoặc trùng"
+    for x in ds_moi:
+        loi = f"{os.path.basename(tep)} {x.get('id')}"
+        assert re.fullmatch(tien_to + r"-[a-z0-9-]{3,60}", x["id"]) and x["id"] not in ids, loi + ": id sai hoặc trùng"
         ids.add(x["id"])
         assert x["en"].strip() or x["vi"].strip(), loi + ": thiếu tên"
         for ten in (x["en"], x["vi"]):
@@ -107,15 +107,33 @@ if not BO_PHIM_MOI and os.path.exists(tep_moi):
         assert x["c"] in CANH_HOP_LE and x["cm"] in MAU_HOP_LE, loi + ": bối cảnh hoặc màu không có trong thư viện"
         datetime.date.fromisoformat(x["them"])
         assert x["nguon"].startswith("https://"), loi + ": thiếu link nguồn"
-    phim_moi.sort(key=lambda x: x["them"], reverse=True)
-    for r, x in enumerate(phim_moi, 1):
+    thu_tu = sorted(ds_moi, key=lambda x: x["them"], reverse=True) if xep_theo_ngay else ds_moi
+    for r, x in enumerate(thu_tu, 1):
         so = [int(v) for v in re.findall(r"\d{4}", x["y"])]
         ds_phim.append({
-            "id": x["id"], "ds": 6, "r": r, "vi": x["vi"], "en": x["en"], "y": x["y"],
+            "id": x["id"], "ds": ds, "r": r, "vi": x["vi"], "en": x["en"], "y": x["y"],
             "y1": min(so), "y2": max(so), "g": x["g"], "sub": x["sub"], "nuoc": x["nuoc"], "ht": x["ht"],
             "note": "", "award": x.get("award", ""), "s": x.get("s", ""), "raw": "",
             "sum": x["sum"], "hook": cau_dau(x["sum"]), "c": x["c"], "cm": x["cm"], "them": x["them"],
         })
+    return ds_moi
+
+tep_moi = os.path.join(THU_MUC, "phim_moi.json")
+if "--phim-moi" in sys.argv:
+    tep_moi = sys.argv[sys.argv.index("--phim-moi") + 1]
+phim_moi, phim_yt, bo_suu_tap = [], [], []
+if not BO_PHIM_MOI:
+    phim_yt = nap(os.path.join(THU_MUC, "phim_yeu_thich.json"), 7, "y", False)
+    phim_moi = nap(tep_moi, 6, "m", True)
+    tep_bst = os.path.join(THU_MUC, "bo_suu_tap.json")
+    if os.path.exists(tep_bst):
+        co_id = {x["id"] for x in ds_phim}
+        for b in json.load(open(tep_bst, encoding="utf-8")):
+            assert re.fullmatch(r"[a-z0-9-]{3,40}", b["id"]) and b["ten"].strip(), b
+            thieu = [i for i in b["ids"] if i not in co_id]
+            assert not thieu, f"bộ sưu tập {b['id']}: không có phim {thieu}"
+            assert len(set(b["ids"])) == len(b["ids"]) >= 3, f"bộ sưu tập {b['id']}: trùng hoặc quá ít phim"
+            bo_suu_tap.append({"id": b["id"], "ten": b["ten"], "mo_ta": b.get("mo_ta", ""), "nav": b.get("nav", ""), "ids": b["ids"]})
 
 html = open(mau, encoding="utf-8").read()
 assert "/*__DATA__*/[]" in html
@@ -124,5 +142,7 @@ html = html.replace("/*__DATA__*/[]", du_lieu)
 assert "/*__SP__*/[]" in html
 sp_json = json.dumps([{k: sp.get(k, "") for k in ("id", "loai", "ten", "mo_ta", "san", "gia", "dien_thoai", "link", "nhom")} for sp in SAN_PHAM], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = html.replace("/*__SP__*/[]", sp_json)
+assert "/*__BST__*/[]" in html
+html = html.replace("/*__BST__*/[]", json.dumps(bo_suu_tap, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
 open(ra, "w", encoding="utf-8").write(html)
-print("OK", len(ds_phim), "phim (", len(phim_moi), "phim mới ) ->", ra, len(html), "byte")
+print("OK", len(ds_phim), "phim (", len(phim_moi), "phim mới,", len(phim_yt), "phim yêu thích,", len(bo_suu_tap), "bộ sưu tập ) ->", ra, len(html), "byte")
