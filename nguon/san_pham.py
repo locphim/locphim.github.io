@@ -7,6 +7,8 @@ Không ghi giá vì giá trên sàn thay đổi liên tục; khách bấm vào x
 ví dụ {"id": "cpa-vpbank-neo", "loai": "aff", "ten": "Mở tài khoản VPBank NEO", "mo_ta": "...", "san": "VPBank NEO",
 "nut": "Mở tài khoản", "link": "<link từ Ecomobi/AccessTrade>", "nhom": ["all"]}.
 Không đưa app vay tiền vào gợi ý.
+"het_han" (không bắt buộc, dạng YYYY-MM-DD): qua ngày này app tự ẩn gợi ý.
+Link MB Bank, VPBank NEO, TikTok Shop lấy ngày 29/11/2026 trong tài khoản ACCESSTRADE của anh Hải (shorten.asia).
 Link Shopee lấy ngày 29/11/2026 trong trang Tiếp thị liên kết của anh Hải (Hoa hồng Sản phẩm, lọc Shopee Mall).
 """
 
@@ -19,6 +21,36 @@ SAN_PHAM = [
         "san": "Cửa hàng của Lọc Phim",
         "dien_thoai": "0934.393.404",
         "link": "",
+        "nhom": ["all"],
+    },
+    {
+        "id": "cpa-mb-bank",
+        "loai": "aff",
+        "ten": "Mở tài khoản MB Bank miễn phí",
+        "mo_ta": "Ngân hàng Quân đội. Tải app MB Bank và mở tài khoản ngay trên điện thoại, không cần ra quầy.",
+        "san": "MB Bank",
+        "nut": "Mở tài khoản MB Bank",
+        "link": "https://shorten.asia/z8GeucD9",
+        "nhom": ["all"],
+    },
+    {
+        "id": "cpa-vpbank-neo",
+        "loai": "aff",
+        "ten": "Mở tài khoản VPBank NEO",
+        "mo_ta": "Ngân hàng số của VPBank. Tải app, mở tài khoản và xác thực khuôn mặt trong vài phút.",
+        "san": "VPBank NEO",
+        "nut": "Mở tài khoản VPBank NEO",
+        "link": "https://shorten.asia/gb6B3eqJ",
+        "nhom": ["all"],
+    },
+    {
+        "id": "tts-hang-moi-mua-ngay",
+        "loai": "aff",
+        "ten": "TikTok Shop: Hàng mới mua ngay",
+        "mo_ta": "Chương trình ưu đãi hàng mới trên TikTok Shop, đến hết 31/12/2026.",
+        "san": "TikTok Shop",
+        "link": "https://shorten.asia/cCAUnmYy",
+        "het_han": "2026-12-31",
         "nhom": ["all"],
     },
     {

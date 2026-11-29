@@ -52,6 +52,8 @@ for sp in SAN_PHAM:
     assert sp["loai"] in ("shop", "aff"), sp
     assert sp["id"] and sp["ten"] and sp["san"], sp
     assert sp["nhom"] and set(sp["nhom"]) <= NHOM_HOP_LE, sp
+    if sp.get("het_han"):
+        datetime.date.fromisoformat(sp["het_han"])
     if sp["loai"] == "aff":
         assert sp["link"].startswith("https://"), ("link tiếp thị liên kết phải là https", sp["id"])
     else:
@@ -140,7 +142,7 @@ assert "/*__DATA__*/[]" in html
 du_lieu = json.dumps(ds_phim, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = html.replace("/*__DATA__*/[]", du_lieu)
 assert "/*__SP__*/[]" in html
-sp_json = json.dumps([{k: sp.get(k, "") for k in ("id", "loai", "ten", "mo_ta", "san", "gia", "dien_thoai", "link", "nhom")} for sp in SAN_PHAM], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+sp_json = json.dumps([{k: sp.get(k, "") for k in ("id", "loai", "ten", "mo_ta", "san", "gia", "dien_thoai", "link", "nhom", "nut", "het_han")} for sp in SAN_PHAM], ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 html = html.replace("/*__SP__*/[]", sp_json)
 assert "/*__BST__*/[]" in html
 html = html.replace("/*__BST__*/[]", json.dumps(bo_suu_tap, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))

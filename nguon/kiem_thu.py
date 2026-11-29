@@ -170,7 +170,7 @@ with sync_playwright() as pw:
     kt("Có ô Gợi ý mua sắm, nhãn Quảng cáo", p.locator("#dlg-film section.ad .adtag").count() == 1 and p.inner_text("#dlg-film section.ad .adtag").strip().lower() == "quảng cáo")
     kt("Quảng cáo nằm sau phần tìm link, trước Link đã lưu", p.evaluate("(()=>{const s=[...document.querySelectorAll('#dlg-film .db > section')];const i=s.findIndex(x=>x.classList.contains('ad'));return i>0&&!!s[i-1].querySelector('.sgrp')&&/Link đã lưu/.test(s[i+1].textContent)})()"))
     kt("Quảng cáo cửa hàng Máy Tính Hoàng Hải gọi đúng số", p.locator('#dlg-film .adc a[href="tel:0934393404"]').count() == 1 and "Máy Tính Hoàng Hải" in p.inner_text("#dlg-film .ad"))
-    kt("Gợi ý có 2 sản phẩm Shopee Mall (link s.shopee.vn) kèm lời báo hoa hồng", p.locator('#dlg-film a.adc[href^="https://s.shopee.vn/"][rel^="sponsored"]').count() == 2 and "hoa hồng" in p.inner_text("#dlg-film .ad"))
+    kt("Gợi ý có 2 link tiếp thị liên kết (Shopee Mall, ngân hàng, TikTok Shop) kèm lời báo hoa hồng", p.locator('#dlg-film a.adc[rel^="sponsored"]').count() == 2 and p.locator('#dlg-film a.adc[href^="https://s.shopee.vn/"], #dlg-film a.adc[href^="https://shorten.asia/"]').count() == 2 and "hoa hồng" in p.inner_text("#dlg-film .ad"))
     kt("Quảng cáo có nút tắt một lần bấm và số để báo quảng cáo sai", p.locator('#dlg-film .ad [data-act="adoff"]').count() == 1 and p.locator('#dlg-film .ad .hint a[href="tel:0934393404"]').count() == 1)
     kt("Mở chi tiết phim không tự mở trang nào khác", len(ctx.pages) == 1 and p.url.startswith("file:"))
     p.click('#dlg-film [data-act="seen"]'); p.wait_for_timeout(120)
@@ -303,7 +303,8 @@ with sync_playwright() as pw:
     sp_thu = json.loads(sp_goc) + [
         {"id": "t-tv", "loai": "aff", "ten": "Tivi thử 43 inch", "mo_ta": "Sản phẩm thử", "san": "Shopee", "gia": "5.990.000đ", "dien_thoai": "", "link": "https://s.shopee.vn/thu-tv", "nhom": ["all"]},
         {"id": "t-loa", "loai": "aff", "ten": "Loa thử", "mo_ta": "", "san": "Lazada", "gia": "", "dien_thoai": "", "link": "https://c.lazada.vn/thu-loa", "nhom": ["all"]},
-        {"id": "t-kh", "loai": "aff", "ten": "Mô hình tàu vũ trụ thử", "mo_ta": "", "san": "TikTok Shop", "gia": "", "dien_thoai": "", "link": "https://vt.tiktok.com/thu-kh", "nhom": ["kh"]}]
+        {"id": "t-kh", "loai": "aff", "ten": "Mô hình tàu vũ trụ thử", "mo_ta": "", "san": "TikTok Shop", "gia": "", "dien_thoai": "", "link": "https://vt.tiktok.com/thu-kh", "nhom": ["kh"]},
+        {"id": "t-het", "loai": "aff", "ten": "Ưu đãi đã hết hạn", "mo_ta": "", "san": "Shopee", "gia": "", "dien_thoai": "", "link": "https://s.shopee.vn/thu-het", "nhom": ["all"], "het_han": "2020-01-01"}]
     ban_thu = ANH / "ban-thu-tiep-thi.html"
     ban_thu.write_text(goc.replace("const SP=" + sp_goc + ";", "const SP=" + json.dumps(sp_thu, ensure_ascii=False) + ";", 1), encoding="utf-8")
     t = ctx.new_page(); t.on("pageerror", lambda e: loi_js.append(str(e)))
@@ -317,16 +318,18 @@ with sync_playwright() as pw:
     kt("Link sàn gắn nhãn sponsored và mở ở thẻ mới", rel and all(x.startswith("sponsored") and x.endswith("|_blank") for x in rel), str(rel))
     kt("Có lời báo hoa hồng, quyền lợi khách không đổi, chỉ mở khi tự bấm", all(k in t.inner_text("#dlg-film .ad") for k in ("hoa hồng", "quyền lợi của bạn không đổi", "tự bấm")))
     kt("Sản phẩm theo thể loại chỉ hiện ở phim đúng thể loại", "t-kh" not in ids and "t-kh" in t.evaluate("adPick({id:'a',g:'kh'},9).map(p=>p.id)") and "t-kh" not in t.evaluate("adPick({id:'a',g:'xhd'},9).map(p=>p.id)"))
-    kt("Mở phim không tự bật cửa sổ hay chuyển trang sàn", t.evaluate("window.__mo") == 0 and len(ctx.pages) == 2 and t.url.startswith("file:") and not [u for u in mang if "shopee" in u or "lazada" in u or "tiktok" in u])
+    kt("Mở phim không tự bật cửa sổ hay chuyển trang sàn", t.evaluate("window.__mo") == 0 and len(ctx.pages) == 2 and t.url.startswith("file:") and not [u for u in mang if "shopee" in u or "lazada" in u or "tiktok" in u or "shorten.asia" in u])
     t.screenshot(path=str(ANH / "11-goi-y-mua-sam.png"))
     with ctx.expect_page() as moi:
         t.click("#dlg-film a.site >> nth=0")
     moi.value.close(); t.wait_for_timeout(200)
-    kt("Bấm link xem phim chỉ mở trang xem, không kèm trang sàn", len(ctx.pages) == 2 and any("youtube.com" in u for u in mang) and not [u for u in mang if "shopee" in u or "lazada" in u or "tiktok" in u])
+    kt("Bấm link xem phim chỉ mở trang xem, không kèm trang sàn", len(ctx.pages) == 2 and any("youtube.com" in u for u in mang) and not [u for u in mang if "shopee" in u or "lazada" in u or "tiktok" in u or "shorten.asia" in u])
+    href = t.get_attribute("#dlg-film a.adc >> nth=0", "href")
     with ctx.expect_page() as moi:
         t.click("#dlg-film a.adc >> nth=0")
     moi.value.close(); t.wait_for_timeout(200)
-    kt("Khách tự bấm gợi ý thì mới mở trang sàn", any(u.startswith(("https://s.shopee.vn/thu-tv", "https://c.lazada.vn/thu-loa")) for u in mang), str(mang[-2:]))
+    kt("Khách tự bấm gợi ý thì mới mở trang sàn", any(u.startswith(href) for u in mang), str(mang[-2:]))
+    kt("Gợi ý đã hết hạn tự ẩn", "t-het" not in t.evaluate("adPick({id:'a',g:'kh'},99).map(p=>p.id)") and "t-tv" in t.evaluate("adPick({id:'a',g:'kh'},99).map(p=>p.id)"))
     t.click('#dlg-film .ad [data-act="adoff"]'); t.wait_for_timeout(200)
     kt("Bấm 'Tắt gợi ý' thì ẩn quảng cáo ở chi tiết và trang chủ", t.locator("#dlg-film .ad").count() == 0 and t.locator("#side-ad .ad").count() == 0 and t.locator("#dlg-film[open]").count() == 1)
     t.keyboard.press("Escape"); t.wait_for_timeout(100); t.reload(wait_until="domcontentloaded"); t.wait_for_timeout(700)

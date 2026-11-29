@@ -330,7 +330,7 @@ a.site .tag{display:inline-block;margin-left:auto;background:var(--pop);color:va
     <section><h2>Hướng dẫn</h2><ul><li>Gõ tên phim không cần dấu, phím / để tìm nhanh.</li><li>Bấm poster để xem chi tiết và tìm link.</li><li>Ngôi sao trên poster để đánh dấu yêu thích.</li><li>Đăng nhập (góc trên) để lưu phim đã xem và lịch sử tìm kiếm theo từng người.</li></ul></section>
     <section><h2>Dữ liệu</h2><p>Năm của danh sách xã hội đen do Claude bổ sung. Dòng chữ cam trong chi tiết phim là chỗ file gốc ghi sai năm, bị trùng hoặc xếp nhầm nhóm.</p><p>Hồ sơ, đánh dấu và link nằm trong trình duyệt này; chuyển máy qua "Nguồn tìm &amp; sao lưu". Ảnh thu nhỏ là hình vẽ minh hoạ theo thể loại, không phải poster gốc.</p></section>
   </div>
-  <div class="w ft-b">Lọc Phim Hoàng Hải v1.5.0</div>
+  <div class="w ft-b">Lọc Phim Hoàng Hải v1.5.1</div>
 </footer>
 
 <dialog class="dr" id="dlg-film" aria-label="Chi tiết phim"></dialog>
@@ -650,7 +650,8 @@ const hide=d=>{if(d.close)d.close();else d.removeAttribute('open')};
 let cur='';
 const posterUrl=m=>siteUrl('https://www.google.com/search?tbm=isch&q={goc} {nam} official poster',m);
 function adPick(m,n){
-  const ok=SP.filter(p=>p.nhom.includes('all')||p.nhom.includes(m.g));
+  const hn=today();
+  const ok=SP.filter(p=>(!p.het_han||p.het_han>=hn)&&(p.nhom.includes('all')||p.nhom.includes(m.g)));
   const aff=ok.filter(p=>p.loai==='aff'),shop=ok.filter(p=>p.loai==='shop'),R=rng('ad|'+m.id);
   for(let i=aff.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[aff[i],aff[j]]=[aff[j],aff[i]]}
   return aff.slice(0,Math.max(0,n-shop.length)).concat(shop).concat(aff.slice(Math.max(0,n-shop.length))).slice(0,n);
