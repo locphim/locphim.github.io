@@ -8,4 +8,4 @@ App lọc 130 phim từ 4 danh sách (Top 55 phim hành động, 35 phim nên xe
 
 App không chứa phim, chỉ mở trang tìm kiếm.
 
-Xem trang: https://haithuong107-creator.github.io/loc-phim/
+Xem trang: https://locphim.github.io/
